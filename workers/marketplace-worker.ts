@@ -81,8 +81,9 @@ export const marketplaceWorker = new Worker(
   },
 
   {
-  connection: getRedisConnection(),
-}
+    connection: getRedisConnection(),
+    drainDelay: 10,
+  }
 )
 
 marketplaceWorker.on(
