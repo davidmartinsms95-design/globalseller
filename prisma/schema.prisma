@@ -12,6 +12,7 @@ model User {
   id                   String                @id @default(cuid())
   name                 String
   email                String                @unique
+  recoveryEmail        String?
   password             String
   createdAt            DateTime              @default(now())
   maxProducts          Int                   @default(5)
@@ -135,6 +136,7 @@ model Order {
   status              String               @default("pending")
   paymentId           String?
   externalReference   String?
+  checkoutRequestId   String?              @unique
   customerEmail       String?
   createdAt           DateTime             @default(now())
   buyerName           String?
