@@ -113,6 +113,7 @@ export async function POST(req: Request) {
 
     const notification = body as {
       type?: unknown
+      live_mode?: unknown
       data?: {
         id?: unknown
       }
@@ -142,6 +143,19 @@ export async function POST(req: Request) {
     }
 
     // Consulta única do pagamento no Mercado Pago.
+    // Ignora notificações de teste após validar a assinatura.
+    if (notification.live_mode === false) {
+      console.info('[WEBHOOK MP] Notificação de teste recebida.', {
+        paymentId,
+      })
+
+      return NextResponse.json({
+        success: true,
+        ignored: true,
+        reason: 'test_notification',
+      })
+    }
+
     const paymentApi = new Payment(client)
     const paymentData = await paymentApi.get({ id: paymentId })
 
