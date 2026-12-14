@@ -7,40 +7,55 @@ export interface FinanceTransaction {
 export function calculateFinanceSummary(
   transactions: FinanceTransaction[]
 ) {
-  const receitas = transactions.filter(
-    (t) => t.type === 'income'
+  const transacoesValidas = transactions.filter(
+    (transaction) => transaction.status !== 'cancelled'
   )
 
-  const despesas = transactions.filter(
-    (t) => t.type === 'expense'
+  const receitasPagas = transacoesValidas.filter(
+    (transaction) =>
+      transaction.type === 'income' &&
+      transaction.status === 'paid'
   )
 
-  const totalReceitas = receitas.reduce(
+  const despesasPagas = transacoesValidas.filter(
+    (transaction) =>
+      transaction.type === 'expense' &&
+      transaction.status === 'paid'
+  )
+
+  const receitasPendentes = transacoesValidas.filter(
+    (transaction) =>
+      transaction.type === 'income' &&
+      transaction.status !== 'paid'
+  )
+
+  const despesasPendentes = transacoesValidas.filter(
+    (transaction) =>
+      transaction.type === 'expense' &&
+      transaction.status !== 'paid'
+  )
+
+  const totalReceitas = receitasPagas.reduce(
     (total, item) => total + Number(item.amount),
     0
   )
 
-  const totalDespesas = despesas.reduce(
+  const totalDespesas = despesasPagas.reduce(
     (total, item) => total + Number(item.amount),
     0
   )
 
-  const saldo =
-    totalReceitas - totalDespesas
+  const saldo = totalReceitas - totalDespesas
 
-  const contasReceber = receitas
-    .filter((t) => t.status !== 'paid')
-    .reduce(
-      (total, item) => total + Number(item.amount),
-      0
-    )
+  const contasReceber = receitasPendentes.reduce(
+    (total, item) => total + Number(item.amount),
+    0
+  )
 
-  const contasPagar = despesas
-    .filter((t) => t.status !== 'paid')
-    .reduce(
-      (total, item) => total + Number(item.amount),
-      0
-    )
+  const contasPagar = despesasPendentes.reduce(
+    (total, item) => total + Number(item.amount),
+    0
+  )
 
   return {
     receitas: totalReceitas,
